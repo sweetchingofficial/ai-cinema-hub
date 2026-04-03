@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String  // OAuth provider
+  provider          String  // e.g., google
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  firstName     String?
+  lastName      String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?   // for email/password
+  role          Role      @default(VIEWER)
+  banned        Boolean   @default(false)
+  banReason     String?
+  banExpires    DateTime? // temporary ban
+  ipAddress     String?   // last known IP
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret   String? // encrypted TOTP secret
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  videos    Video[]
+  reports   Report[]
+  auditLogs AuditLog[]
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verificationtokens")
+}
+
+model Video {
+  id           String   @id @default(cuid())
+  title        String
+  description  String?
+  slug         String   @unique
+  type         VideoType // MOVIE or SERIES
+  genre        String[] // e.g., ['Action', 'Drama']
+  warnings     String[] // ['adult', 'violence', 'language']
+  creatorId    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  views        Int      @default(0)
+  rating       Float?   // average rating
+  isPublic     Boolean  @default(false)
+  isAI         Boolean  @default(false) // if generated via AI
+  aiPrompt     String?  // stored for reference
+
+  creator User @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  episodes Episode[]
+
+  @@map("videos")
+}
+
+model Episode {
+  id        String   @id @default(cuid())
+  number    Int
+  title     String
+  description String?
+  videoId   String
+  videoUrl  String   // Cloudinary URL or local path
+  thumbnail String?
+  duration  Int?     // seconds
+  createdAt DateTime @default(now())
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, number])
+  @@map("episodes")
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  reportedId String   // videoId
+  reason     String   // 'copyright', 'missing_warnings', 'other'
+  details    String?
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime @default(now())
+
+  reporter User @relation(fields: [reporterId], references: [id])
+  reported Video @relation(fields: [reportedId], references: [id])
+
+  @@map("reports")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String   // e.g., 'login', 'upload', 'ban_user', 'publish_video', 'settings_change'
+  resource  String?  // e.g., 'video', 'user', 'report'
+  resourceId String?
+  details   String?  // JSON string of additional data
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model TwoFactor {
+  id        String @id @default(cuid())
+  userId    String @unique
+  secret    String // encrypted
+  backupCodes String // JSON array of backup codes (encrypted)
+  enabled   Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("two_factor")
+}
+
+model RateLimit {
+  id        String @id @default(cuid())
+  key       String @unique // e.g., "ip:1.2.3.4" or "user:email"
+  count     Int
+  resetTime Int // timestamp when limit resets
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("rate_limits")
+}
+
+model CaptchaScore {
+  id        String @id @default(cuid())
+  action    String @unique // e.g., 'signup', 'login', 'upload'
+  minScore  Float  @default(0.5)
+  maxScore  Float?  // optional max threshold
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("captcha_scores")
+}
+
+enum Role {
+  ADMIN
+  CREATOR
+  VIEWER
+}
+
+enum VideoType {
+  MOVIE
+  SERIES
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}

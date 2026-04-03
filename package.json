@@ -1,0 +1,52 @@
+{
+  "name": "ai-cinema-hub",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "next": "14.2.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@prisma/client": "^5.14.0",
+    "next-auth": "^4.24.7",
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.0.3",
+    "nodemailer": "^6.9.13",
+    "react-hook-form": "^7.51.5",
+    "zustand": "^4.5.2",
+    "lucide-react": "^0.396.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.3.0",
+    "recharts": "^2.12.6",
+    "class-variance-authority": "^0.7.0",
+    "@radix-ui/react-slot": "^1.0.2",
+    "sonner": "^1.4.3",
+    "next-intl": "^3.6.2",
+    "dompurify": "^3.0.6",
+    "rate-limiter-flexible": "^3.0.6",
+    "speakeasy": "^2.0.0",
+    "qrcode": "^1.5.3",
+    "express-rate-limit": "^7.1.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5",
+    "@types/node": "^20.12.7",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.0",
+    "@types/bcryptjs": "^2.4.6",
+    "prisma": "^5.14.0",
+    "tsx": "^4.11.0",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "14.2.3",
+    "tailwindcss": "^3.4.3",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38"
+  }
+}
