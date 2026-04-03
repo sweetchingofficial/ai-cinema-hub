@@ -22,7 +22,7 @@ function uploadToCloudinary(buffer: Buffer, resourceType: 'image' | 'video') {
         else resolve(result as { secure_url: string; public_id: string })
       }
     )
-    Readable.from(buffer).pipe(uploadStream)
+    Readable.from(buffer).pipe(stream)
   })
 }
 
